@@ -1,0 +1,57 @@
+services:
+  next:
+    build: .
+    container_name: next_app
+    ports:
+      - "3000:3000"
+    volumes:
+    - .:/app
+    - /app/node_modules
+    depends_on:
+      - socket
+    environment:
+      - NEXT_PUBLIC_SOCKET_URL=http://socket:3001
+    networks:
+      - app-net
+
+  socket:
+    build: ./socket
+    container_name: socket_server
+    ports:
+      - "3001:3001"
+    depends_on:
+      - redis
+      - pgsql_db
+    environment:
+      - REDIS_HOST=redis
+      - DB_HOST=pgsql_db
+    networks:
+      - app-net
+
+  pgsql_db:
+    image: postgres:16.4
+    container_name: postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=quiz_app
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_vol:/var/lib/postgresql/data
+    networks:
+      - app-net
+
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - app-net
+
+volumes:
+  db_vol:
+
+networks:
+  app-net:
