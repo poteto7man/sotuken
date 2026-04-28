@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #000000;
+  /* 背景を緑、文字を白に固定 */
+  --background: #34ac96;
+  --foreground: #ffffff;
 }
 
 :root inline {
@@ -12,12 +13,10 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #34ac96;
-    --foreground: #ededed;
-  }
-}
+/* 
+  @media (prefers-color-scheme: dark) のブロックは削除しました。
+  これにより、OSの設定に関わらず常にこの色が適用されます。
+*/
 
 body {
   background: var(--background);
