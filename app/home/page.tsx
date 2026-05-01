@@ -1,7 +1,17 @@
-import Link from "next/link";
+import Link from "next/link"
+import { io } from "socket.io-client";
 
 
 export default function Page() {
+    const socket = io("http://localhost:3000");
+
+        socket.on("connect", () => {
+            console.log("接続成功:", socket.id);
+        });
+        socket.on("disconnect", () => {
+            console.log("切断されました");
+        });            
+
     return (
         <main className="flex items-center justify-center min-h-screen">
 
