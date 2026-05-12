@@ -10,7 +10,7 @@ export default function SocketTestPage() {
   const [receivedMsg, setReceivedMsg] = useState("");
 
   useEffect(() => {
-    socket = io("http://172.20.10.3:3001", {
+    socket = io("http://localhost:3001", {
         transports: ["websocket", "polling"],
         forceNew: true
     });
