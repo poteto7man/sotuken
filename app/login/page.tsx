@@ -18,19 +18,33 @@ export default function LoginPage() {
         e.preventDefault();
         setError('');
 
+        if (!email.trim() || !password.trim()) {
+            setError('メールアドレスとパスワードを入力してください。');
+            return;
+        }
+
         // localStorageから登録情報を取得
         const savedUser = localStorage.getItem('userAccount');
 
-        if (savedUser) {
-            const userData = JSON.parse(savedUser);
-            // 登録内容と照合
-            if (email === userData.email && password === userData.password) {
-                router.push('/home');
-            } else {
-                setError('メールアドレスまたはパスワードが正しくありません。');
-            }
-        } else {
+        if (!savedUser) {
             setError('アカウントが見つかりません。新規登録を行ってください。');
+            return;
+        }
+
+        let userData;
+        try {
+            userData = JSON.parse(savedUser);
+        } catch {
+            setError('アカウント情報の読み込みに失敗しました。');
+            return;
+        }
+
+        // 登録内容と照合
+        if (email === userData.email && password === userData.password) {
+            localStorage.setItem('currentUser', email);
+            router.push('/home');
+        } else {
+            setError('メールアドレスまたはパスワードが正しくありません。');
         }
     };
 
