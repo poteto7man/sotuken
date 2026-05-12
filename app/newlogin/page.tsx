@@ -1,17 +1,54 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from 'react';
-import Link from 'next/link'; // ページ移動用のLinkを追加
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
-export default function LoginPage() {
-  // パスワードの表示・非表示を管理する状態
+export default function NewLoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (!email.trim() || !password.trim() || !confirmPassword.trim()) {
+      setError('すべての項目を入力してください。');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError('パスワードが一致しません。');
+      return;
+    }
+
+    const savedUser = localStorage.getItem('userAccount');
+    if (savedUser) {
+      const userData = JSON.parse(savedUser);
+      if (userData.email === email) {
+        setError('そのメールアドレスはすでに登録されています。');
+        return;
+      }
+    }
+
+    localStorage.setItem('userAccount', JSON.stringify({ email, password }));
+    setSuccess('登録が完了しました。ログインページに移動します。');
+
+    setTimeout(() => {
+      router.push('/login');
+    }, 1200);
+  };
 
   return (
-    <div className="min-h-screen bg-[#34ac96] flex items-center justify-center p-4 antialiased">
+    <div className="min-h-screen bg-[#34ac96] flex items-center justify-center p-4 antialiased text-slate-900">
       <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-        
-        {/* --- 左側：コンテンツセクション --- */}
+
         <section className="text-white space-y-8">
           <div className="flex gap-2">
             <IconWrapper><Icons.Bike /></IconWrapper>
@@ -42,12 +79,18 @@ export default function LoginPage() {
           </div>
         </section>
 
-        {/* --- 右側：ログインフォーム --- */}
         <section className="flex justify-center md:justify-end">
           <div className="bg-white w-full max-w-[450px] p-8 md:p-10 rounded-[40px] shadow-2xl">
-            <form className="space-y-6 text-gray-600" onSubmit={(e) => e.preventDefault()}>
-              
-              {/* メールアドレス入力 */}
+            <form className="space-y-6 text-gray-600" onSubmit={handleSubmit}>
+
+              <div className="space-y-4">
+                <h2 className="text-3xl font-bold text-slate-900">新規登録</h2>
+                <p className="text-sm text-slate-500">メールアドレスとパスワードを入力してアカウントを作成します。</p>
+              </div>
+
+              {error && <p className="text-red-500 text-sm font-bold text-center">{error}</p>}
+              {success && <p className="text-green-600 text-sm font-bold text-center">{success}</p>}
+
               <div className="space-y-2">
                 <label className="text-sm font-bold ml-1 text-gray-500">メールアドレス</label>
                 <div className="relative">
@@ -55,14 +98,16 @@ export default function LoginPage() {
                     <Icons.Mail />
                   </div>
                   <input 
-                    type="email" 
+                    required
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     placeholder="example@email.com"
-                    className="w-full bg-gray-50 border border-gray-100 rounded-xl py-3.5 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-[#34ac96]/20 transition-all outline-none"
+                    className="w-full bg-gray-50 border border-gray-100 rounded-xl py-3.5 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-[#34ac96]/20 transition-all text-slate-900"
                   />
                 </div>
               </div>
 
-              {/* パスワード入力 */}
               <div className="space-y-2">
                 <label className="text-sm font-bold ml-1 text-gray-500">パスワード</label>
                 <div className="relative">
@@ -70,64 +115,76 @@ export default function LoginPage() {
                     <Icons.Lock />
                   </div>
                   <input 
-                    type={showPassword ? "text" : "password"} 
+                    required
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     placeholder="パスワードを入力"
-                    className="w-full bg-gray-50 border border-gray-100 rounded-xl py-3.5 pl-12 pr-12 focus:outline-none focus:ring-2 focus:ring-[#34ac96]/20 transition-all outline-none"
+                    className="w-full bg-gray-50 border border-gray-100 rounded-xl py-3.5 pl-12 pr-12 focus:outline-none focus:ring-2 focus:ring-[#34ac96]/20 transition-all text-slate-900"
                   />
                   <button 
-                    type="button" 
+                    type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#34ac96] transition-colors p-1"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#34ac96] p-1"
                   >
                     {showPassword ? <Icons.EyeOff /> : <Icons.Eye />}
                   </button>
                 </div>
-                <div className="text-right">
-                  <a href="#" className="text-xs text-[#34ac96] font-bold hover:underline">
-                    パスワードをお忘れですか？
-                  </a>
-                </div>
               </div>
 
-              {/* ログインボタン */}
+              <div className="space-y-2">
+                <label className="text-sm font-bold ml-1 text-gray-500">パスワード確認</label>
+                <input 
+                  required
+                  type={showPassword ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="もう一度パスワードを入力"
+                  className="w-full bg-gray-50 border border-gray-100 rounded-xl py-3.5 pl-4 pr-4 focus:outline-none focus:ring-2 focus:ring-[#34ac96]/20 transition-all text-slate-900"
+                />
+              </div>
+
               <button 
                 type="submit"
-                className="w-full bg-[#004d40] hover:bg-[#003d33] text-white font-bold py-4 rounded-xl shadow-lg shadow-black/10 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                className="w-full bg-[#004d40] hover:bg-[#003d33] text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-[0.98]"
               >
-                <span>→]</span> 新規登録
+                アカウントを作成する
               </button>
 
-              
+              <div className="pt-4 text-center space-y-3">
+                <p className="text-sm text-gray-400 font-medium">すでにアカウントをお持ちですか？</p>
+                <Link 
+                  href="/login"
+                  className="block w-full text-center border-2 border-[#34ac96] text-[#34ac96] font-bold py-3 rounded-full hover:bg-[#34ac96]/5 transition-all"
+                >
+                  ログインページへ
+                </Link>
+              </div>
             </form>
           </div>
         </section>
-
       </div>
     </div>
   );
 }
 
-// --- 整理用の小規模コンポーネント ---
-
 function IconWrapper({ children }: { children: React.ReactNode }) {
-  return <div className="bg-white/20 p-2 rounded-lg">{children}</div>;
+  return <div className="bg-white/20 p-2 rounded-lg flex items-center justify-center">{children}</div>;
 }
 
-function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
+function FeatureCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
     <div className="bg-black/10 border border-white/10 p-4 rounded-2xl flex items-start gap-4 backdrop-blur-sm">
-      <div className="bg-[#34ac96] p-2 rounded-lg shadow-inner flex-shrink-0">
+      <div className="bg-[#34ac96] p-2 rounded-lg shadow-inner flex-shrink-0 flex items-center justify-center text-white">
         {icon}
       </div>
       <div>
-        <h3 className="font-bold text-lg">{title}</h3>
-        <p className="text-sm opacity-80 leading-relaxed">{description}</p>
+        <h3 className="font-bold text-lg text-white">{title}</h3>
+        <p className="text-sm opacity-80 leading-relaxed text-white">{description}</p>
       </div>
     </div>
   );
 }
-
-// --- SVGアイコン集 ---
 
 const Icons = {
   Bike: () => (
